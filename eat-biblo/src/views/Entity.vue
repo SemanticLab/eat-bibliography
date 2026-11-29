@@ -92,13 +92,13 @@
           <td><div v-for="(d,idx) in d.pageNumbers" v-bind:key="idx+d">{{d}}</div></td>
           <td><div v-for="(d,idx) in d.localIds" v-bind:key="idx+d">{{d}}</div></td>
 
-          <td><div v-for="s in d.sources" v-bind:key="s"><span class="tag nowrap" :class="'source-'+s" :title="sourceInfo(s).label">{{sourceInfo(s).short}}</span></div></td>
+          <td><div v-for="t in sourceTags(d)" v-bind:key="t.id"><span class="tag nowrap" :class="'source-'+t.key" :title="t.title">{{t.short}}</span></div></td>
 
           <td class="nowrap">
             <!-- the summary page also carries the link to the article, so the list shows only one of the two -->
-            <div v-if="hasSummary(d)"><router-link :to="`/document/${d.qid}`" title="Summary of the article, with a link to it">summary</router-link></div>
+            <div v-if="hasSummary(d)"><router-link :to="`/document/${d.qid}`" :title="'Summary of the ' + workWord(d) + ', with a link to it'">summary</router-link></div>
             <template v-else>
-              <div v-for="u in articleUrls(d)" v-bind:key="u"><a target="_blank" rel="noopener" :href="u" :title="'Open the article at ' + hostOf(u)">article&nbsp;&#8599;</a></div>
+              <div v-for="u in articleUrls(d)" v-bind:key="u"><a target="_blank" rel="noopener" :href="u" :title="'Open the ' + workWord(d) + ' at ' + hostOf(u)">{{ workWord(d) }}&nbsp;&#8599;</a></div>
             </template>
           </td>
 
@@ -153,6 +153,43 @@
                     </dd>
 
 
+
+                    <template v-if="entityData.editors.length>0">
+                    <dt>Editors</dt>
+                    <dd>
+                      <div v-for="(c,idx) in entityData.editors" v-bind:key="idx+c.uri">
+                        <router-link :to="`/people/${c.uri.split('/')[4]}`">{{ c.label }}</router-link>
+                      </div>
+                    </dd>
+                    </template>
+
+                    <template v-if="entityData.addressees.length>0">
+                    <dt>Addressee</dt>
+                    <dd>
+                      <div v-for="(c,idx) in entityData.addressees" v-bind:key="idx+c.uri">
+                        <router-link :to="`/people/${c.uri.split('/')[4]}`">{{ c.label }}</router-link>
+                      </div>
+                    </dd>
+                    </template>
+
+                    <template v-if="entityData.interviewees.length>0">
+                    <dt>Interviewee</dt>
+                    <dd>
+                      <div v-for="(c,idx) in entityData.interviewees" v-bind:key="idx+c.uri">
+                        <router-link :to="`/people/${c.uri.split('/')[4]}`">{{ c.label }}</router-link>
+                      </div>
+                    </dd>
+                    </template>
+
+                    <template v-if="entityData.interviewers.length>0">
+                    <dt>Interviewer</dt>
+                    <dd>
+                      <div v-for="(c,idx) in entityData.interviewers" v-bind:key="idx+c.uri">
+                        <router-link :to="`/people/${c.uri.split('/')[4]}`">{{ c.label }}</router-link>
+                      </div>
+                    </dd>
+                    </template>
+
                     <dt>Date</dt>
                     <dd>
                         <div v-for="(d,idx) in entityData.reportDate" v-bind:key="idx+d">{{d}}</div>
@@ -203,6 +240,14 @@
 
                     </dd>
 
+
+                    <template v-if="entityData.volumes.length>0">
+                    <dt>Volume and Issue</dt>
+                    <dd>
+                      <div>{{ entityData.volumes.join(', ') }}<template v-if="entityData.issues.length>0">, no. {{ entityData.issues.join(', ') }}</template></div>
+                    </dd>
+                    </template>
+
                     <dt>Page Number</dt>
                     <dd>
                       <div v-for="(d,idx) in entityData.pageNumbers" v-bind:key="idx+d">{{d}}</div>
@@ -229,15 +274,41 @@
                       </div>                         
                     </dd>
 
+
+                    <template v-if="entityData.archives.length>0">
+                    <dt>Archive</dt>
+                    <dd>
+                      <div v-for="(c,idx) in entityData.archives" v-bind:key="idx+c.uri">
+                        <a target="_blank" :href="c.uri">{{ c.label }}</a>
+                      </div>
+                      <div v-if="entityData.boxes.length>0">Box {{ entityData.boxes.join(', ') }}<template v-if="entityData.folders.length>0">, folder {{ entityData.folders.join(', ') }}</template></div>
+                    </dd>
+                    </template>
+
+                    <template v-if="entityData.links.length>0">
+                    <dt>Online</dt>
+                    <dd>
+                      <div v-for="u in entityData.links" v-bind:key="u"><a target="_blank" rel="noopener" :href="u">{{ hostOf(u) }} &#8599;</a></div>
+                    </dd>
+                    </template>
+
                     <dt>Source</dt>
                     <dd>
-                      <div v-for="s in entityData.sources" v-bind:key="s">
-                        <router-link :to="{path: '/', query: {source: s}}" :title="'All references from this source'">{{ sourceInfo(s).label }}</router-link>
+                      <div v-for="t in sourceTags(entityData)" v-bind:key="t.id">
+                        <router-link v-if="t.part" :to="{path: '/', query: {source: t.key, part: t.part.qid}}" title="All works cited in this study">Cited in {{ t.part.label }}</router-link>
+                        <router-link v-else :to="{path: '/', query: {source: t.key}}" title="All references from this source">{{ t.title }}</router-link>
                       </div>
                       <div class="no-data" v-if="entityData.sources.length===0">
                           No Data
                       </div>
                     </dd>
+
+                    <template v-if="entityData.citations.length>0">
+                    <dt>Citation as Printed</dt>
+                    <dd>
+                      <div class="citation-text" v-for="(d,idx) in entityData.citations" v-bind:key="idx+d">{{d}}</div>
+                    </dd>
+                    </template>
 
 
 
@@ -256,18 +327,20 @@
                 <div class="article-label" v-if="entityData.articles.length>1">{{ a.label }}</div>
 
                 <template v-if="a.relevance">
-                  <h2 class="article-heading">Relevance to E.A.T.</h2>
+                  <h2 class="article-heading">{{ isCitation ? 'About the work' : 'Relevance to E.A.T.' }}</h2>
                   <p class="article-text">{{ a.relevance }}</p>
                 </template>
 
-                <h2 class="article-heading">Read the article</h2>
+                <h2 class="article-heading">Read the {{ workWord(entityData) }}</h2>
                 <div class="article-text" v-for="u in a.urls" v-bind:key="u">
                   <a target="_blank" rel="noopener" :href="u">{{ hostOf(u) }} &#8599;</a>
                 </div>
                 <div class="article-text no-data" v-if="a.urls.length===0">No link recorded</div>
 
                 <h2 class="article-heading" v-if="a.blocks.length>0">{{ isSummary(a) ? 'Summary' : 'Text' }}</h2>
-                <div class="article-text no-data" v-if="a.blocks.length>0 && summaries[a.qid]===undefined">Loading&hellip;</div>
+                <!-- a whole dissertation or book is too long to show here -->
+                <div class="article-text" v-if="tooLong(a)">This work is in the wikibase in {{ a.blocks.length }} parts, each with a summary. <a target="_blank" :href="a.uri">Open its record</a> to reach them.</div>
+                <div class="article-text no-data" v-else-if="a.blocks.length>0 && summaries[a.qid]===undefined"><loading-indicator inline :messages="[isSummary(a) ? 'Loading the summary' : 'Loading the text']"></loading-indicator></div>
                 <div class="article-text no-data" v-else-if="a.blocks.length>0 && summaries[a.qid].length===0">Could not be loaded</div>
                 <template v-else-if="a.blocks.length>0">
                   <div class="content summary-block" v-for="b in summaries[a.qid]" v-bind:key="b.uri">
@@ -281,7 +354,7 @@
                   </div>
                 </template>
                 <p class="summary-note" v-if="a.rights">{{ a.rights }}</p>
-                <p class="summary-note"><a target="_blank" :href="a.uri">Article record on SemLab_Wikibase</a></p>
+                <p class="summary-note"><a target="_blank" :href="a.uri">{{ isCitation ? 'Record of the work' : 'Article record' }} on SemLab_Wikibase</a></p>
 
               </div>
 
@@ -300,7 +373,7 @@
 
 
   </div>
-  <div v-else>Loading Data</div>
+  <loading-indicator v-else :failed="failed"></loading-indicator>
 </template>
 
 
@@ -315,6 +388,7 @@
 // @ is an alias to /src
 
 import util from "@/util"
+import LoadingIndicator from "@/components/LoadingIndicator.vue"
 
 
 // from https://github.com/thisismattmiller/wiki-knowledge-panel/blob/master/wkp.js
@@ -637,7 +711,7 @@ var wikiCards = {
 export default {
   name: 'Home',
   components: {
-
+    LoadingIndicator
   },
 
   data() {
@@ -650,12 +724,17 @@ export default {
       timeout: null,
       filterDebounced: '',
       entityData: null,
+      failed: false,
       wikidata: null,
       label: null,
       summaries: {},
     }
   },
     computed: {
+     // a citation taken from one of the studies, as against an entry of a bibliography
+     isCitation: function(){
+       return !!this.entityData && this.entityData.sources.indexOf('diss')>-1
+     },
      filter: {
         get() {
           return this.filterDebounced
@@ -703,13 +782,26 @@ export default {
       return util.hostOf(url)
     },
 
-    // one link for each article a reference points to, and whether any of them has a summary
+    // one link for each work a reference points to (or the link the citation itself gives), and whether any of them has a summary
     articleUrls: function(d){
-      return d.articles.filter((a)=>{ return a.urls.length>0 }).map((a)=>{ return a.urls[0] })
+      return util.workUrls(d)
     },
 
     hasSummary: function(d){
-      return d.articles.filter((a)=>{ return a.blocks.length>0 }).length>0
+      return util.hasSummary(d)
+    },
+
+    workWord: function(d){
+      return util.workWord(d)
+    },
+
+    sourceTags: function(d){
+      return util.sourceTags(d)
+    },
+
+    // a whole dissertation or book is not shown on a reference's page
+    tooLong: function(article){
+      return article.blocks.length > util.maxBlocks
     },
 
     // bullet points are a summary; anything else is the text itself
@@ -725,7 +817,7 @@ export default {
     loadSummaries: function(){
       if (!this.entityData || !this.entityData.articles){ return }
       for (let a of this.entityData.articles){
-        if (this.summaries[a.qid]!==undefined || a.blocks.length==0){ continue }
+        if (this.summaries[a.qid]!==undefined || a.blocks.length==0 || this.tooLong(a)){ continue }
         util.getBlocks(a.qid).then((blocks)=>{
           this.$set(this.summaries, a.qid, blocks)
         }).catch(()=>{
@@ -749,8 +841,14 @@ export default {
           this.allData=util.allData
         }else{
           // load it
-          this.allData = await util.getAllData()
-          // console.log("this.allData",this.allData)
+          try{
+            this.allData = await util.getAllData()
+          }catch(e){
+            // the query service did not answer: say so, in place of a loader that never ends
+            console.error(e)
+            this.failed = true
+            return
+          }
         }
 
 
@@ -912,6 +1010,10 @@ dd{
 
 .no-data{
   color: darkgray;
+}
+.citation-text{
+  font-size: 0.85em;
+  margin-bottom: 0.5em;
 }
 
 .article-box{

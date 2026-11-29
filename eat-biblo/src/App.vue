@@ -32,4 +32,5 @@
 .tag.source-eb { background-color: #e8e8e8; color: #363636; }
 .tag.source-cv { background-color: #fdf0c8; color: #5c4700; }
 .tag.source-news { background-color: #dcebfb; color: #0d3c6e; }
+.tag.source-diss { background-color: #e3f1e0; color: #1e4d1a; }
 </style>
