@@ -33,7 +33,7 @@ const util = {
 		{key: 'eb', qid: 'Q20512', label: 'Original bibliography', short: 'Bibliography', about: 'the original printed bibliography'},
 		{key: 'cv', qid: 'Q32484', label: 'Billy Klüver CV', short: 'Klüver CV', about: "Billy Klüver's curriculum vitae"},
 		{key: 'news', qid: 'Q41983', label: 'Newspaper search', short: 'Newspapers', about: 'a 2026 search of newspaper archives'},
-		{key: 'diss', label: 'Dissertation citations', short: 'Dissertations', about: 'the works cited by four dissertations, an exhibition catalogue and a book about E.A.T.', parts: [
+		{key: 'diss', label: 'Secondary sources', short: 'Secondary sources', about: 'the works cited by four dissertations, an exhibition catalogue and a book about E.A.T.', parts: [
 			{qid: 'Q49154', short: 'Loewen 1975', label: 'Norma Loewen, Experiments in Art and Technology: A Descriptive History of the Organization (dissertation, 1975)'},
 			{qid: 'Q47156', short: '9 Evenings Reconsidered 2006', also: ['Q47157'], label: '9 Evenings Reconsidered: Art, Theatre, and Engineering, 1966, edited by Catherine Morris (exhibition catalogue, 2006)'},
 			{qid: 'Q49155', short: 'Hillman 2007', label: "Susanne Naima Hillman, Robert Rauschenberg, Robert Whitman and Billy Klüver: From '9 Evenings' to 'Experiments in Art and Technology' (dissertation, 2007)"},
